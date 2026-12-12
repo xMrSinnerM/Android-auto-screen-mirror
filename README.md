@@ -27,11 +27,12 @@ car/head unit that runs it).
 
 ## Install
 
-**Prebuilt APK:** every push builds a debug APK in GitHub Actions. Open the latest run under the
-*Actions* tab, download the `screen-mirror-debug-apk` artifact, unzip it, and install the APK:
+**Prebuilt APK:** every push builds a debug APK and publishes it to a rolling prerelease. Open
+the repo's **Releases** page, pick **Latest build (main)** (or the branch you want), and download
+`screen-mirror-debug.apk`. Install it on the phone directly, or with:
 
 ```sh
-adb install -r app-debug.apk
+adb install -r screen-mirror-debug.apk
 ```
 
 **Build it yourself:** you need JDK 17 and the Android SDK (Android Studio is easiest).
