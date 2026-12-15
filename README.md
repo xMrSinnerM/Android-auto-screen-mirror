@@ -32,14 +32,14 @@ the repo's **Releases** page, pick **Latest build (main)** (or the branch you wa
 `screen-mirror-debug.apk`. Install it on the phone directly, or with:
 
 ```sh
-adb install -r screen-mirror-debug.apk
+adb install -r -i com.android.vending screen-mirror-debug.apk
 ```
 
 **Build it yourself:** you need JDK 17 and the Android SDK (Android Studio is easiest).
 
 ```sh
 ./gradlew assembleDebug
-adb install -r app/build/outputs/apk/debug/app-debug.apk
+adb install -r -i com.android.vending app/build/outputs/apk/debug/app-debug.apk
 ```
 
 Use the **debug** build for now. Debug builds accept any Android Auto host (including the
@@ -47,6 +47,18 @@ Desktop Head Unit). Release builds only accept the hosts in the Car App Library'
 allowlist.
 
 ## Phone setup
+
+> **Important: install it so Android Auto thinks it came from Google Play.** Current Android Auto
+> versions refuse to list Car App Library apps that were sideloaded normally (file manager, browser
+> or plain `adb install`), even with *Unknown sources* turned on. Install it one of these ways:
+>
+> - **With a computer (adb):** uninstall any existing copy, then
+>   ```sh
+>   adb install -i com.android.vending screen-mirror-debug.apk
+>   ```
+>   `-i com.android.vending` records Google Play as the installer.
+> - **Phone only:** use [UnknownAuto](https://github.com/GitMag/UnknownAuto) with Shizuku, which
+>   does the same thing on the phone.
 
 1. **Enable Android Auto developer mode.** Open Android Auto settings (Settings → Apps → Android
    Auto → *Additional settings in the app*, or Settings → Connected devices → Android Auto).
@@ -59,8 +71,10 @@ allowlist.
    On Android 13+ a sideloaded app's accessibility toggle may be greyed out ("Restricted
    setting"). If so, go to Settings → Apps → Screen Mirror → ⋮ → **Allow restricted settings**,
    then try again.
-4. If Screen Mirror does not show in the car's launcher, check Android Auto settings →
-   **Customize launcher** and make sure it is ticked.
+4. If Screen Mirror does not show in the car's launcher: check it was installed with the Play
+   installer mark (above), check Android Auto settings → **Customize launcher** and make sure it
+   is ticked, then disconnect and reconnect the phone (or force-stop Android Auto) so it reloads
+   its app list.
 
 ## Using it
 
