@@ -1,0 +1,20 @@
+<resources>
+    <string name="app_name">Screen Mirror</string>
+    <string name="accessibility_service_label">Screen Mirror touch input</string>
+    <string name="accessibility_service_description">Lets taps and swipes on the car screen control your phone while it is being mirrored. It only performs gestures that come from the car display and does not read screen content.</string>
+    <string name="safety_title">Parked use only</string>
+    <string name="safety_body">Mirroring your phone to the car display is distracting. Only use it while the car is parked. You are responsible for using it safely and legally.</string>
+    <string name="start_mirroring">Start mirroring</string>
+    <string name="stop_mirroring">Stop mirroring</string>
+    <string name="enable_touch">Enable car touch input</string>
+    <string name="status_idle">Not mirroring. Tap Start, then open Screen Mirror on the car display.</string>
+    <string name="status_running">Mirroring is on. Open Screen Mirror in Android Auto.</string>
+    <string name="touch_on">Car touch input: enabled</string>
+    <string name="touch_off">Car touch input: disabled (optional)</string>
+    <string name="notification_channel">Screen mirroring</string>
+    <string name="notification_title">Mirroring your screen to Android Auto</string>
+    <string name="car_waiting">Open Screen Mirror on your phone and tap Start mirroring</string>
+    <string name="car_action_start">Start on phone</string>
+    <string name="car_action_stop">Stop</string>
+    <string name="car_toast_check_phone">Check your phone to allow screen capture</string>
+</resources>

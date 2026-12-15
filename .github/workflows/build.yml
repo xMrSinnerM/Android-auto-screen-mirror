@@ -2,9 +2,12 @@ name: Build
 
 on:
   push:
-    branches: [main]
+    branches: [main, "feature/**"]
   pull_request:
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -18,8 +21,27 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - name: Build debug APK
         run: ./gradlew --no-daemon assembleDebug
-      - name: Upload APK
+      - name: Rename APK
+        run: cp app/build/outputs/apk/debug/app-debug.apk screen-mirror-debug.apk
+      - name: Upload APK (workflow artifact)
         uses: actions/upload-artifact@v4
         with:
           name: screen-mirror-debug-apk
-          path: app/build/outputs/apk/debug/*.apk
+          path: screen-mirror-debug.apk
+      # Pushes (not PR events) also refresh a rolling prerelease, so there is always a direct
+      # .apk download link: Releases -> "Latest build (<branch>)".
+      - name: Publish APK to rolling prerelease
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          TAG="build-$(echo "$BRANCH" | tr '/' '-')"
+          NOTES="Debug APK built from $BRANCH at ${GITHUB_SHA::7}. Sideload only; parked use only."
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" screen-mirror-debug.apk --clobber
+            gh release edit "$TAG" --notes "$NOTES" --target "$GITHUB_SHA"
+          else
+            gh release create "$TAG" screen-mirror-debug.apk --prerelease \
+              --target "$GITHUB_SHA" --title "Latest build ($BRANCH)" --notes "$NOTES"
+          fi
