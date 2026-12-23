@@ -16,6 +16,18 @@ android {
         versionName = "0.1.0"
     }
 
+    // A fixed key, committed on purpose: CI otherwise makes a new debug key on every run, and
+    // Android refuses to install a build over one signed with a different key ("App not
+    // installed"). This key protects nothing; it only keeps sideloaded updates installable.
+    signingConfigs {
+        getByName("debug") {
+            storeFile = file("debug.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false
@@ -43,6 +55,8 @@ android {
         create("parked") {
             dimension = "input"
             minSdk = 35
+            // Own package name, so it never clashes with an older full/lite install.
+            applicationIdSuffix = ".parked"
             versionNameSuffix = "-parked"
             buildConfigField("boolean", "TOUCH_INPUT", "false")
         }
