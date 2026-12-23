@@ -14,6 +14,9 @@ import android.widget.Button
 import android.widget.FrameLayout
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import io.github.xmrsinnerm.screenmirror.MirrorHub
 import io.github.xmrsinnerm.screenmirror.R
 import io.github.xmrsinnerm.screenmirror.capture.ScreenCaptureService
@@ -56,6 +59,24 @@ class CarDisplayActivity : AppCompatActivity(), SurfaceHolder.Callback {
             )
         }
         setContentView(root)
+        enterFullscreen()
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) enterFullscreen()
+    }
+
+    /**
+     * Draw edge to edge and ask to hide the system bars on the car display. Android Auto decides
+     * how much of its own UI it actually hides; a swipe from the edge shows the bars briefly.
+     */
+    private fun enterFullscreen() {
+        WindowCompat.setDecorFitsSystemWindows(window, false)
+        WindowCompat.getInsetsController(window, window.decorView).apply {
+            systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            hide(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
+        }
     }
 
     override fun onStart() {
