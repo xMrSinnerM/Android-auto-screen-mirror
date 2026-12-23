@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  "parked" flavor: instead of a Car App Library service, an ordinary activity is shown on the
+  Android Auto display (CAR_LAUNCHER, Android 15+ phones). Android Auto runs these as parked apps,
+  and only games are a supported parked category, hence appCategory="game".
+  No accessibility service, so there is no car touch control.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-permission
+        android:name="androidx.car.app.NAVIGATION_TEMPLATES"
+        tools:node="remove" />
+
+    <application android:appCategory="game">
+
+        <meta-data
+            android:name="androidx.car.app.minCarApiLevel"
+            tools:node="remove" />
+
+        <service
+            android:name="io.github.xmrsinnerm.screenmirror.car.MirrorCarAppService"
+            tools:node="remove" />
+
+        <activity
+            android:name="io.github.xmrsinnerm.screenmirror.parked.CarDisplayActivity"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode"
+            android:exported="true"
+            android:label="@string/app_name"
+            android:launchMode="singleTask"
+            android:resizeableActivity="true"
+            android:theme="@style/Theme.ScreenMirror.Car"
+            android:taskAffinity=".car">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.CAR_LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>
