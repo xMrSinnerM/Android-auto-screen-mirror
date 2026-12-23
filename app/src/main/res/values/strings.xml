@@ -11,6 +11,7 @@
     <string name="status_running">Mirroring is on. Open Screen Mirror in Android Auto.</string>
     <string name="touch_on">Car touch input: enabled</string>
     <string name="touch_off">Car touch input: disabled (optional)</string>
+    <string name="touch_lite">Lite version: the car screen shows your phone but cannot control it. Use the phone to tap and scroll.</string>
     <string name="notification_channel">Screen mirroring</string>
     <string name="notification_title">Mirroring your screen to Android Auto</string>
     <string name="car_waiting">Open Screen Mirror on your phone and tap Start mirroring</string>

@@ -24,6 +24,22 @@ android {
         }
     }
 
+    // full: car touch control via an AccessibilityService.
+    // lite: mirroring only. No accessibility service, so Play Protect's sideload block
+    //       ("App blocked to protect your device") does not trigger on it.
+    flavorDimensions += "input"
+    productFlavors {
+        create("full") {
+            dimension = "input"
+            buildConfigField("boolean", "TOUCH_INPUT", "true")
+        }
+        create("lite") {
+            dimension = "input"
+            versionNameSuffix = "-lite"
+            buildConfigField("boolean", "TOUCH_INPUT", "false")
+        }
+    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17

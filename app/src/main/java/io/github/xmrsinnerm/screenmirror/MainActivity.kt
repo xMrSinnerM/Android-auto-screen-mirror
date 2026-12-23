@@ -75,8 +75,10 @@ class MainActivity : AppCompatActivity() {
         startButton = button(R.string.start_mirroring) { onStartClicked() }
         stopButton = button(R.string.stop_mirroring) { ScreenCaptureService.stop(this) }
         touchStatus = text(14f)
-        button(R.string.enable_touch) {
-            startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+        if (BuildConfig.TOUCH_INPUT) {
+            button(R.string.enable_touch) {
+                startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+            }
         }
         setContentView(root)
 
@@ -105,7 +107,11 @@ class MainActivity : AppCompatActivity() {
         startButton.isEnabled = !active
         stopButton.isEnabled = active
         touchStatus.setText(
-            if (TouchInjectionService.isEnabled(this)) R.string.touch_on else R.string.touch_off
+            when {
+                !BuildConfig.TOUCH_INPUT -> R.string.touch_lite
+                TouchInjectionService.isEnabled(this) -> R.string.touch_on
+                else -> R.string.touch_off
+            }
         )
     }
 

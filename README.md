@@ -27,9 +27,10 @@ car/head unit that runs it).
 
 ## Install
 
-**Prebuilt APK:** every push builds a debug APK and publishes it to a rolling prerelease. Open
+**Prebuilt APK:** every push builds debug APKs and publishes them to a rolling prerelease. Open
 the repo's **Releases** page, pick **Latest build (main)** (or the branch you want), and download
-`screen-mirror-debug.apk`. Install it on the phone directly, or with:
+`screen-mirror-debug.apk` (full) or `screen-mirror-lite-debug.apk` (lite). See *Phone setup* for
+how to install it so Android Auto lists it. With adb:
 
 ```sh
 adb install -r -i com.android.vending screen-mirror-debug.apk
@@ -38,8 +39,8 @@ adb install -r -i com.android.vending screen-mirror-debug.apk
 **Build it yourself:** you need JDK 17 and the Android SDK (Android Studio is easiest).
 
 ```sh
-./gradlew assembleDebug
-adb install -r -i com.android.vending app/build/outputs/apk/debug/app-debug.apk
+./gradlew assembleFullDebug   # or assembleLiteDebug
+adb install -r -i com.android.vending app/build/outputs/apk/full/debug/app-full-debug.apk
 ```
 
 Use the **debug** build for now. Debug builds accept any Android Auto host (including the
@@ -48,17 +49,38 @@ allowlist.
 
 ## Phone setup
 
-> **Important: install it so Android Auto thinks it came from Google Play.** Current Android Auto
-> versions refuse to list Car App Library apps that were sideloaded normally (file manager, browser
-> or plain `adb install`), even with *Unknown sources* turned on. Install it one of these ways:
->
-> - **With a computer (adb):** uninstall any existing copy, then
->   ```sh
->   adb install -i com.android.vending screen-mirror-debug.apk
->   ```
->   `-i com.android.vending` records Google Play as the installer.
-> - **Phone only:** use [UnknownAuto](https://github.com/GitMag/UnknownAuto) with Shizuku, which
->   does the same thing on the phone.
+### Which APK?
+
+| APK | Car touch control | Notes |
+| --- | --- | --- |
+| `screen-mirror-debug.apk` (full) | Yes | Declares an accessibility service. In some countries Play Protect blocks installing it from a browser or file manager ("App blocked to protect your device"). |
+| `screen-mirror-lite-debug.apk` (lite) | No, use the phone to tap | No accessibility service, so that Play Protect block does not apply. |
+
+### Install so Android Auto lists it
+
+Current Android Auto versions refuse to list Car App Library apps unless Android records **Google
+Play as the installer**, even with *Unknown sources* turned on. A normal install from a browser or
+file manager doesn't set that, and an app can't set it for itself. Two ways to do it:
+
+**Phone only (Android 11+, needs Wi-Fi, no computer):**
+1. Install **Shizuku** from Google Play.
+2. Turn on Developer options (Settings → About phone → tap *Build number* 7 times).
+3. In Shizuku, choose *Start via Wireless debugging* → *Pairing*, open Settings → Developer options
+   → Wireless debugging → *Pair device with pairing code*, and type the code into Shizuku's
+   notification. Then tap *Start* in Shizuku.
+4. Install [UnknownAuto](https://github.com/GitMag/UnknownAuto/releases) (allow it to install
+   unknown apps), tap *Load APK*, pick the Screen Mirror APK, and tap *Install*. Allow Shizuku
+   when asked.
+5. Uninstall any earlier Screen Mirror first, or the install fails.
+
+After a reboot Shizuku stops; you only need it again to install an update.
+
+**With a computer (adb):** uninstall any existing copy, then
+```sh
+adb install -i com.android.vending screen-mirror-debug.apk
+```
+
+### Android Auto settings
 
 1. **Enable Android Auto developer mode.** Open Android Auto settings (Settings → Apps → Android
    Auto → *Additional settings in the app*, or Settings → Connected devices → Android Auto).
@@ -66,7 +88,7 @@ allowlist.
    settings, then confirm.
 2. **Allow unknown sources.** In Android Auto settings, open the ⋮ menu → **Developer settings**
    and turn on **Unknown sources**. Without this, Android Auto hides sideloaded apps.
-3. **(Optional) Enable car touch input.** Open Screen Mirror on the phone and tap
+3. **(Optional, full APK only) Enable car touch input.** Open Screen Mirror on the phone and tap
    *Enable car touch input*, then turn on **Screen Mirror touch input** in Accessibility settings.
    On Android 13+ a sideloaded app's accessibility toggle may be greyed out ("Restricted
    setting"). If so, go to Settings → Apps → Screen Mirror → ⋮ → **Allow restricted settings**,

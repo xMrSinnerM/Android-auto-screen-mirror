@@ -19,15 +19,19 @@ jobs:
           distribution: temurin
           java-version: "17"
       - uses: gradle/actions/setup-gradle@v4
-      - name: Build debug APK
-        run: ./gradlew --no-daemon assembleDebug
-      - name: Rename APK
-        run: cp app/build/outputs/apk/debug/app-debug.apk screen-mirror-debug.apk
+      - name: Build debug APKs (full + lite)
+        run: ./gradlew --no-daemon assembleFullDebug assembleLiteDebug
+      - name: Rename APKs
+        run: |
+          cp app/build/outputs/apk/full/debug/app-full-debug.apk screen-mirror-debug.apk
+          cp app/build/outputs/apk/lite/debug/app-lite-debug.apk screen-mirror-lite-debug.apk
       - name: Upload APK (workflow artifact)
         uses: actions/upload-artifact@v4
         with:
           name: screen-mirror-debug-apk
-          path: screen-mirror-debug.apk
+          path: |
+            screen-mirror-debug.apk
+            screen-mirror-lite-debug.apk
       # Pushes (not PR events) also refresh a rolling prerelease, so there is always a direct
       # .apk download link: Releases -> "Latest build (<branch>)".
       - name: Publish APK to rolling prerelease
@@ -37,11 +41,11 @@ jobs:
           BRANCH: ${{ github.ref_name }}
         run: |
           TAG="build-$(echo "$BRANCH" | tr '/' '-')"
-          NOTES="Debug APK built from $BRANCH at ${GITHUB_SHA::7}. Sideload only; parked use only."
+          NOTES="Debug APKs built from $BRANCH at ${GITHUB_SHA::7}. screen-mirror-debug.apk = full (car touch control). screen-mirror-lite-debug.apk = mirroring only, no accessibility service (avoids the Play Protect sideload block). Parked use only."
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" screen-mirror-debug.apk --clobber
+            gh release upload "$TAG" screen-mirror-debug.apk screen-mirror-lite-debug.apk --clobber
             gh release edit "$TAG" --notes "$NOTES" --target "$GITHUB_SHA"
           else
-            gh release create "$TAG" screen-mirror-debug.apk --prerelease \
+            gh release create "$TAG" screen-mirror-debug.apk screen-mirror-lite-debug.apk --prerelease \
               --target "$GITHUB_SHA" --title "Latest build ($BRANCH)" --notes "$NOTES"
           fi
