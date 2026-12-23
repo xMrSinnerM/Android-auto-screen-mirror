@@ -38,6 +38,14 @@ android {
             versionNameSuffix = "-lite"
             buildConfigField("boolean", "TOUCH_INPUT", "false")
         }
+        // parked: an activity shown on the car display as a parked app (CAR_LAUNCHER). Android
+        //         Auto only supports this on Android 15+ phones. No Car App service, no touch control.
+        create("parked") {
+            dimension = "input"
+            minSdk = 35
+            versionNameSuffix = "-parked"
+            buildConfigField("boolean", "TOUCH_INPUT", "false")
+        }
     }
 
     compileOptions {

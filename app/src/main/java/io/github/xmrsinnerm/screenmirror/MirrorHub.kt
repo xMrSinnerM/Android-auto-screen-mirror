@@ -3,7 +3,7 @@ package io.github.xmrsinnerm.screenmirror
 import android.media.Image
 import android.os.Handler
 import android.os.Looper
-import io.github.xmrsinnerm.screenmirror.car.CarSurfaceRenderer
+import io.github.xmrsinnerm.screenmirror.render.SurfaceFrameDrawer
 import java.util.concurrent.CopyOnWriteArraySet
 
 /**
@@ -24,9 +24,9 @@ object MirrorHub {
     var state: CaptureState = CaptureState()
         private set
 
-    /** The renderer of the currently connected car session, if any. */
+    /** Where frames go: the car surface currently on screen, if any. */
     @Volatile
-    var renderer: CarSurfaceRenderer? = null
+    var renderer: SurfaceFrameDrawer? = null
 
     private val mainHandler = Handler(Looper.getMainLooper())
     private val listeners = CopyOnWriteArraySet<() -> Unit>()

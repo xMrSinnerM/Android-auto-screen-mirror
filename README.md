@@ -15,6 +15,8 @@ enable *Unknown sources* in Android Auto's developer settings.
 
 | Piece | What it does |
 | --- | --- |
+| `render/SurfaceFrameDrawer` | Draws frames onto any surface, letterboxed, and maps taps back to phone coordinates. Shared by both car routes. |
+| `parked/CarDisplayActivity` (parked flavor) | Activity shown on the car display as a parked app (Android 15+). |
 | `car/MirrorCarAppService` | Registers with Android Auto as a **navigation** app (AndroidX Car App Library). Navigation is the only category that gets a free drawing surface. |
 | `car/MirrorScreen` | Shows a `NavigationTemplate`, so the whole map area is ours. Adds a Start/Stop button and a Pan button (for scroll gestures). |
 | `car/CarSurfaceRenderer` | `SurfaceCallback` that draws each phone frame onto the car surface, letterboxed into the visible area. Maps car taps back to phone coordinates. |
@@ -39,7 +41,7 @@ adb install -r -i com.android.vending screen-mirror-debug.apk
 **Build it yourself:** you need JDK 17 and the Android SDK (Android Studio is easiest).
 
 ```sh
-./gradlew assembleFullDebug   # or assembleLiteDebug
+./gradlew assembleFullDebug   # or assembleLiteDebug / assembleParkedDebug
 adb install -r -i com.android.vending app/build/outputs/apk/full/debug/app-full-debug.apk
 ```
 
@@ -55,6 +57,22 @@ allowlist.
 | --- | --- | --- |
 | `screen-mirror-debug.apk` (full) | Yes | Declares an accessibility service. In some countries Play Protect blocks installing it from a browser or file manager ("App blocked to protect your device"). |
 | `screen-mirror-lite-debug.apk` (lite) | No, use the phone to tap | No accessibility service, so that Play Protect block does not apply. |
+| `screen-mirror-parked-debug.apk` (parked) | No, use the phone to tap | **Easiest, phone only.** Android 15+ only. Shows up in Android Auto as a parked app after a normal install, no Play installer mark needed. Only works while parked. |
+
+### Parked APK (Android 15+, phone only)
+
+This version doesn't use the Car App Library. It is an ordinary activity that Android Auto shows on
+the car display as a *parked app* (`CAR_LAUNCHER`, see
+[Google's parked-app docs](https://developer.android.com/training/cars/parked/auto)). Other
+sideloaded parked apps show up after a plain install with *Unknown sources* turned on, so it skips
+the Shizuku/adb step below.
+
+1. Download `screen-mirror-parked-debug.apk` on the phone and open it to install (allow your
+   browser or file manager to install unknown apps). Uninstall other Screen Mirror versions first.
+2. Turn on Android Auto developer mode and **Unknown sources** (see *Android Auto settings* below).
+3. Reconnect to the car. Open **Screen Mirror** from the car's launcher, tap **Start mirroring**,
+   and choose to share the entire screen. If the capture prompt shows on the phone, accept it there.
+4. Android Auto hides or pauses parked apps when the car moves.
 
 ### Install so Android Auto lists it
 

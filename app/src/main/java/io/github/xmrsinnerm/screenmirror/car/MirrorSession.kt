@@ -15,12 +15,12 @@ class MirrorSession : Session() {
     override fun onCreateScreen(intent: Intent): Screen {
         val r = CarSurfaceRenderer(carContext)
         renderer = r
-        MirrorHub.renderer = r
+        MirrorHub.renderer = r.drawer
         carContext.getCarService(AppManager::class.java).setSurfaceCallback(r)
 
         lifecycle.addObserver(object : DefaultLifecycleObserver {
             override fun onDestroy(owner: LifecycleOwner) {
-                if (MirrorHub.renderer === r) MirrorHub.renderer = null
+                if (MirrorHub.renderer === r.drawer) MirrorHub.renderer = null
                 r.release()
                 renderer = null
             }
